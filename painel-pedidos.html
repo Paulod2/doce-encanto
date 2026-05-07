@@ -1,0 +1,845 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Doce Encanto — Painel</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;700&family=DM+Sans:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #141010;
+    --surface: #1e1814;
+    --card: #261e18;
+    --card2: #2e2318;
+    --rose: #e8847a;
+    --rose-dark: #c4605a;
+    --gold: #c9974e;
+    --gold-light: #f0d5a0;
+    --cream: #fdf6f0;
+    --muted: #7a6355;
+    --text: #f0e8e0;
+    --green: #5eba8a;
+    --yellow: #e8c46a;
+    --red: #e86a6a;
+    --blue: #6ab8e8;
+  }
+  * { margin:0;padding:0;box-sizing:border-box; }
+  body { font-family:'DM Sans',sans-serif;background:var(--bg);color:var(--text);min-height:100vh;display:flex;flex-direction:column; }
+
+  /* HEADER */
+  header { background:var(--surface);border-bottom:1px solid rgba(255,255,255,0.06);padding:0 28px;height:60px;display:flex;align-items:center;justify-content:space-between;flex-shrink:0;z-index:50; }
+  .logo { font-family:'Playfair Display',serif;font-size:1.2rem;color:var(--cream);display:flex;align-items:center;gap:8px; }
+  .logo em { color:var(--rose);font-style:italic; }
+  .header-center { position:absolute;left:50%;transform:translateX(-50%);display:flex;align-items:center;gap:10px; }
+  .live-pill { display:flex;align-items:center;gap:7px;background:rgba(94,186,138,0.15);border:1px solid rgba(94,186,138,0.35);color:var(--green);padding:6px 14px;border-radius:100px;font-size:12px;font-weight:600; }
+  .live-dot { width:7px;height:7px;border-radius:50%;background:var(--green);animation:blink 1.4s infinite; }
+  @keyframes blink{0%,100%{opacity:1}50%{opacity:0.3}}
+  .header-right { display:flex;align-items:center;gap:8px; }
+  .hdr-btn { background:rgba(255,255,255,0.07);border:1px solid rgba(255,255,255,0.12);color:rgba(255,255,255,0.7);padding:7px 14px;border-radius:100px;font-size:12px;font-weight:500;cursor:pointer;transition:all 0.2s;font-family:'DM Sans',sans-serif; }
+  .hdr-btn:hover { background:rgba(255,255,255,0.13);color:#fff; }
+  .hdr-btn.danger { color:#f89090;border-color:rgba(248,144,144,0.25); }
+
+  /* TABS */
+  .tabs { background:var(--surface);border-bottom:1px solid rgba(255,255,255,0.06);padding:0 28px;display:flex;flex-shrink:0; }
+  .tab { padding:0 20px;height:44px;display:flex;align-items:center;gap:7px;font-size:13px;font-weight:600;color:var(--muted);cursor:pointer;border-bottom:2px solid transparent;transition:all 0.2s;white-space:nowrap;background:none;border-left:none;border-right:none;border-top:none;font-family:'DM Sans',sans-serif; }
+  .tab.active { color:var(--rose);border-bottom-color:var(--rose); }
+  .tab-count { font-size:10px;font-weight:700;padding:2px 7px;border-radius:100px;background:rgba(232,132,122,0.2);color:var(--rose); }
+
+  /* KANBAN */
+  .kanban { flex:1;display:grid;grid-template-columns:repeat(4,1fr);overflow:hidden;min-height:0; }
+  .column { display:flex;flex-direction:column;border-right:1px solid rgba(255,255,255,0.05);overflow:hidden; }
+  .column:last-child { border-right:none; }
+  .col-header { padding:14px 16px 12px;display:flex;align-items:center;justify-content:space-between;flex-shrink:0;border-bottom:1px solid rgba(255,255,255,0.05);background:var(--surface); }
+  .col-title { display:flex;align-items:center;gap:9px;font-size:12px;font-weight:700;letter-spacing:0.5px;text-transform:uppercase;color:var(--muted); }
+  .col-dot { width:9px;height:9px;border-radius:50%;flex-shrink:0; }
+  .col-badge { font-size:13px;font-weight:800;width:26px;height:26px;border-radius:50%;display:flex;align-items:center;justify-content:center;color:#fff; }
+
+  .column.kitchen .col-dot,.column.kitchen .col-badge { background:var(--rose); }
+  .column.waiting .col-dot,.column.waiting .col-badge { background:var(--yellow);color:#4a3500; }
+  .column.delivery .col-dot,.column.delivery .col-badge { background:var(--blue);color:#003050; }
+  .column.done .col-dot,.column.done .col-badge { background:var(--green); }
+
+  .col-cards { flex:1;overflow-y:auto;padding:10px;display:flex;flex-direction:column;gap:8px;scrollbar-width:thin;scrollbar-color:rgba(255,255,255,0.08) transparent; }
+
+  /* CARDS */
+  .order-card { background:var(--card);border-radius:14px;border:1px solid rgba(255,255,255,0.06);animation:cardIn 0.3s ease;transition:transform 0.2s,box-shadow 0.2s;overflow:hidden; }
+  .order-card:hover { transform:translateY(-2px);box-shadow:0 6px 20px rgba(0,0,0,0.3); }
+  @keyframes cardIn{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+  .order-card.is-new { border-color:rgba(232,132,122,0.4);box-shadow:0 0 0 1px rgba(232,132,122,0.15); }
+
+  .card-top { padding:11px 13px 9px;border-bottom:1px solid rgba(255,255,255,0.05);display:flex;align-items:flex-start;justify-content:space-between;gap:8px; }
+  
+  .card-num { font-size:10px;font-weight:800;color:var(--rose);letter-spacing:0.5px;margin-bottom:2px; }
+  .card-client { font-size:13px;font-weight:700;color:var(--cream);line-height:1.3; }
+  .card-time { font-size:10px;color:var(--muted);margin-top:2px; }
+  .card-right { display:flex;flex-direction:column;align-items:flex-end;gap:5px;flex-shrink:0; }
+
+  /* TYPE BADGE */
+  .type-badge { font-size:10px;font-weight:700;padding:3px 9px;border-radius:6px;white-space:nowrap;display:flex;align-items:center;gap:4px; }
+  .type-retirada { background:rgba(106,184,232,0.15);color:#6ab8e8;border:1px solid rgba(106,184,232,0.25); }
+  .type-delivery { background:rgba(94,186,138,0.15);color:var(--green);border:1px solid rgba(94,186,138,0.25); }
+
+  .card-timer { font-size:10px;font-weight:700;padding:3px 8px;border-radius:6px; }
+  .timer-ok { background:rgba(94,186,138,0.12);color:var(--green); }
+  .timer-warn { background:rgba(232,196,106,0.15);color:var(--yellow); }
+  .timer-late { background:rgba(232,106,106,0.15);color:var(--red); }
+
+  /* ADDRESS */
+  .card-address { margin:8px 13px 0;padding:7px 10px;background:rgba(106,184,232,0.08);border:1px solid rgba(106,184,232,0.18);border-radius:8px;font-size:11px;color:#9dd4f0;display:flex;align-items:flex-start;gap:6px;line-height:1.4; }
+  .card-address-icon { font-size:12px;flex-shrink:0;margin-top:1px; }
+
+  .card-items { padding:8px 13px;display:flex;flex-direction:column;gap:4px; }
+  .card-item-row { display:flex;align-items:center;gap:7px;font-size:11.5px;color:var(--text); }
+  .ci-emoji { font-size:13px;flex-shrink:0; }
+  .ci-name { flex:1;color:rgba(240,232,224,0.8); }
+  .ci-qty { font-weight:700;color:var(--rose);font-size:10px;background:rgba(232,132,122,0.12);padding:2px 6px;border-radius:100px; }
+
+  .card-notes { margin:0 13px 8px;background:rgba(201,151,78,0.08);border:1px solid rgba(201,151,78,0.18);border-radius:8px;padding:6px 10px;font-size:11px;color:var(--gold-light); }
+
+  .card-footer { padding:9px 13px;border-top:1px solid rgba(255,255,255,0.05);display:flex;align-items:center;justify-content:space-between;gap:6px; }
+  .card-price { font-size:14px;font-weight:800;color:var(--gold); }
+  .card-actions { display:flex;gap:5px; }
+  .action-btn { height:30px;padding:0 11px;border-radius:100px;border:none;font-size:11px;font-weight:700;cursor:pointer;transition:all 0.2s;font-family:'DM Sans',sans-serif;display:flex;align-items:center;gap:4px;white-space:nowrap; }
+  .btn-next { background:var(--rose);color:#fff;box-shadow:0 3px 10px rgba(232,132,122,0.25); }
+  .btn-next:hover { background:var(--rose-dark); }
+  .btn-view { background:rgba(255,255,255,0.07);color:rgba(240,232,224,0.7); }
+  .btn-view:hover { background:rgba(255,255,255,0.12);color:var(--cream); }
+  /* IFOOD BTN */
+  .btn-ifood { background:linear-gradient(135deg,#ea1d2c,#c40f1d);color:#fff;font-size:10px;padding:0 10px;box-shadow:0 3px 12px rgba(234,29,44,0.35); }
+  .btn-ifood:hover { filter:brightness(1.1);transform:translateY(-1px); }
+
+  /* EMPTY */
+  .col-empty { text-align:center;padding:36px 12px;color:var(--muted);font-size:12px; }
+  .col-empty-icon { font-size:1.8rem;margin-bottom:8px;opacity:0.3; }
+
+  /* MODAL */
+  .modal-bg { position:fixed;inset:0;background:rgba(0,0,0,0.65);z-index:500;display:none;align-items:center;justify-content:center;padding:20px;backdrop-filter:blur(8px); }
+  .modal-bg.open { display:flex; }
+  .modal { background:var(--card);border:1px solid rgba(255,255,255,0.08);border-radius:20px;padding:28px;width:100%;max-width:460px;box-shadow:0 20px 60px rgba(0,0,0,0.5);animation:popIn 0.3s ease; }
+  @keyframes popIn{from{opacity:0;transform:scale(0.93)}to{opacity:1;transform:none}}
+  .modal-header { display:flex;align-items:center;justify-content:space-between;margin-bottom:20px; }
+  .modal-header h2 { font-family:'Playfair Display',serif;font-size:1.25rem;color:var(--cream); }
+  .modal-close { width:34px;height:34px;border-radius:50%;background:rgba(255,255,255,0.07);border:none;font-size:18px;cursor:pointer;display:flex;align-items:center;justify-content:center;color:var(--muted);transition:all 0.2s; }
+  .modal-close:hover { background:var(--rose);color:#fff; }
+  .modal-section { font-size:10px;text-transform:uppercase;letter-spacing:1px;color:var(--muted);margin:14px 0 8px; }
+  .modal-row { display:flex;justify-content:space-between;align-items:flex-start;padding:9px 0;border-bottom:1px solid rgba(255,255,255,0.05);font-size:13px; }
+  .modal-row:last-child { border:none; }
+  .modal-label { color:var(--muted); }
+  .modal-val { font-weight:600;color:var(--cream);text-align:right;max-width:240px;word-break:break-word; }
+  .modal-item-row { display:flex;align-items:center;gap:10px;padding:8px;background:var(--card2);border-radius:10px;margin-bottom:6px;font-size:13px; }
+  .mi-name { flex:1;color:var(--text); }
+  .mi-qty { font-weight:700;color:var(--rose); }
+  .mi-price { color:var(--muted); }
+
+  /* IFOOD MODAL */
+  .ifood-modal { background:var(--card);border:1px solid rgba(234,29,44,0.2);border-radius:20px;padding:28px;width:100%;max-width:460px;animation:popIn 0.3s ease; }
+  .ifood-header { text-align:center;margin-bottom:24px; }
+  .ifood-logo { font-size:2.5rem;margin-bottom:8px; }
+  .ifood-header h2 { font-family:'Playfair Display',serif;font-size:1.3rem;color:var(--cream);margin-bottom:6px; }
+  .ifood-header p { font-size:13px;color:var(--muted);line-height:1.5; }
+  .ifood-order-summary { background:var(--card2);border-radius:12px;padding:14px;margin-bottom:20px; }
+  .ifood-order-title { font-size:11px;text-transform:uppercase;letter-spacing:1px;color:var(--muted);margin-bottom:10px; }
+  .ifood-item { display:flex;align-items:center;gap:8px;font-size:13px;padding:4px 0;color:var(--text); }
+  .ifood-item-emoji { font-size:14px; }
+  .ifood-item-name { flex:1; }
+  .ifood-item-qty { color:var(--rose);font-weight:700; }
+  .ifood-address { background:rgba(234,29,44,0.08);border:1px solid rgba(234,29,44,0.2);border-radius:10px;padding:10px 14px;font-size:13px;color:#f0a0a0;margin-bottom:20px;display:flex;align-items:flex-start;gap:8px; }
+  .ifood-actions { display:flex;flex-direction:column;gap:10px; }
+  .ifood-btn-main { background:linear-gradient(135deg,#ea1d2c,#c40f1d);color:#fff;border:none;padding:14px;border-radius:100px;font-family:'DM Sans',sans-serif;font-size:14px;font-weight:700;cursor:pointer;transition:all 0.2s;width:100%;box-shadow:0 6px 20px rgba(234,29,44,0.35); }
+  .ifood-btn-main:hover { filter:brightness(1.1);transform:translateY(-1px); }
+  .ifood-btn-cancel { background:rgba(255,255,255,0.06);color:var(--muted);border:1px solid rgba(255,255,255,0.1);padding:12px;border-radius:100px;font-family:'DM Sans',sans-serif;font-size:13px;cursor:pointer;transition:all 0.2s;width:100%; }
+  .ifood-btn-cancel:hover { background:rgba(255,255,255,0.1);color:var(--text); }
+  .ifood-status { text-align:center;padding:20px 0; }
+  .ifood-status-icon { font-size:2.5rem;margin-bottom:12px; }
+  .ifood-status h3 { font-size:1rem;font-weight:700;color:var(--cream);margin-bottom:6px; }
+  .ifood-status p { font-size:13px;color:var(--muted); }
+  .ifood-tracking { background:rgba(234,29,44,0.08);border:1px solid rgba(234,29,44,0.15);border-radius:12px;padding:14px;margin-top:16px; }
+  .ifood-tracking-row { display:flex;align-items:center;gap:10px;font-size:13px;padding:5px 0; }
+  .ifood-tracking-dot { width:8px;height:8px;border-radius:50%;background:var(--muted);flex-shrink:0; }
+  .ifood-tracking-dot.active { background:#ea1d2c;box-shadow:0 0 8px rgba(234,29,44,0.5); }
+  .ifood-tracking-label { flex:1;color:var(--muted); }
+  .ifood-tracking-label.active { color:var(--cream);font-weight:600; }
+  .ifood-cancel-order { background:rgba(232,106,106,0.12);color:#f89090;border:1px solid rgba(232,106,106,0.2);padding:10px;border-radius:100px;font-family:'DM Sans',sans-serif;font-size:12px;cursor:pointer;transition:all 0.2s;width:100%;margin-top:10px; }
+  .ifood-cancel-order:hover { background:rgba(232,106,106,0.2); }
+
+  /* ALERT */
+  .alert-bar { position:fixed;top:72px;left:50%;transform:translateX(-50%) translateY(-14px);background:var(--rose);color:#fff;padding:12px 28px;border-radius:100px;font-size:14px;font-weight:600;z-index:999;opacity:0;pointer-events:none;transition:all 0.3s;white-space:nowrap;box-shadow:0 8px 28px rgba(232,132,122,0.4); }
+  .alert-bar.show { opacity:1;transform:translateX(-50%) translateY(0); }
+
+  /* PRODUCT MANAGEMENT */
+  .products-container { flex:1;overflow-y:auto;padding:20px;display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:16px; }
+  .product-card { background:var(--card);border:1px solid rgba(255,255,255,0.08);border-radius:16px;overflow:hidden;transition:all 0.2s; }
+  .product-card:hover { transform:translateY(-4px);border-color:rgba(232,132,122,0.3); }
+  .product-img { width:100%;height:140px;background:var(--card2);display:flex;align-items:center;justify-content:center;overflow:hidden;position:relative; }
+  .product-img img { width:100%;height:100%;object-fit:cover; }
+  .product-img .placeholder { font-size:3rem;opacity:0.3; }
+  .product-upload-zone { position:absolute;inset:0;display:flex;align-items:center;justify-content:center;background:rgba(0,0,0,0.7);opacity:0;transition:opacity 0.2s;cursor:pointer; }
+  .product-card:hover .product-upload-zone { opacity:1; }
+  .upload-text { color:#fff;font-size:12px;font-weight:600;text-align:center; }
+  .product-body { padding:12px; }
+  .product-name { font-size:13px;font-weight:700;color:var(--cream);margin-bottom:4px; }
+  .product-price { font-size:14px;font-weight:800;color:var(--gold);margin-bottom:8px; }
+  .product-status { display:flex;align-items:center;gap:6px;font-size:11px;color:var(--muted);margin-bottom:8px; }
+  .product-actions { display:flex;gap:6px;flex-wrap:wrap; }
+  .prod-btn { flex:1;min-width:60px;padding:6px 8px;border-radius:6px;border:none;font-size:11px;font-weight:600;cursor:pointer;transition:all 0.2s; }
+  .prod-btn-edit { background:rgba(255,255,255,0.08);color:var(--muted); }
+  .prod-btn-edit:hover { background:var(--blue);color:#fff; }
+  .prod-btn-del { background:rgba(232,106,106,0.12);color:#f89090; }
+  .prod-btn-del:hover { background:rgba(232,106,106,0.25); }
+  .hidden-file-input { display:none; }
+  .product-modal { background:var(--card);border:1px solid rgba(255,255,255,0.08);border-radius:20px;padding:28px;width:100%;max-width:520px; }
+  .form-row { display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:14px; }
+  .form-row.full { grid-template-columns:1fr; }
+  .form-field { display:flex;flex-direction:column; }
+  .form-field label { font-size:11px;text-transform:uppercase;letter-spacing:0.5px;color:var(--muted);margin-bottom:6px;font-weight:600; }
+  .form-field input,.form-field textarea,.form-field select { background:var(--card2);border:1px solid rgba(255,255,255,0.1);color:var(--text);padding:9px 12px;border-radius:8px;font-family:'DM Sans',sans-serif;font-size:13px;outline:none;transition:border-color 0.2s; }
+  .form-field input:focus,.form-field textarea:focus { border-color:var(--rose); }
+  .form-field textarea { resize:vertical;min-height:60px; }
+  .upload-preview { background:var(--card2);border-radius:12px;padding:12px;margin-bottom:12px;text-align:center; }
+  .upload-preview img { max-width:100%;max-height:120px;border-radius:6px;margin-bottom:8px; }
+  .upload-btn { background:linear-gradient(135deg,#6ab8e8,#4a9cd4);color:#fff;padding:9px 14px;border-radius:8px;border:none;font-size:12px;font-weight:600;cursor:pointer;transition:all 0.2s;width:100%; }
+  .upload-btn:hover { filter:brightness(1.1); }
+  .product-modal-actions { display:flex;gap:10px;margin-top:20px; }
+  .modal-btn { flex:1;padding:11px;border-radius:100px;border:none;font-family:'DM Sans',sans-serif;font-weight:600;cursor:pointer;transition:all 0.2s; }
+  .modal-btn-cancel { background:rgba(255,255,255,0.06);color:var(--muted);border:1px solid rgba(255,255,255,0.1); }
+  .modal-btn-cancel:hover { background:rgba(255,255,255,0.1); }
+  .modal-btn-save { background:var(--rose);color:#fff; }
+  .modal-btn-save:hover { background:var(--rose-dark); }
+  .sync-status { position:fixed;top:70px;right:20px;padding:10px 16px;border-radius:100px;font-size:12px;font-weight:600;z-index:100;display:none;align-items:center;gap:8px; }
+  .sync-status.show { display:flex; }
+  .sync-status.syncing { background:rgba(106,184,232,0.15);color:var(--blue);border:1px solid rgba(106,184,232,0.3); }
+  .sync-status.success { background:rgba(94,186,138,0.15);color:var(--green);border:1px solid rgba(94,186,138,0.3); }
+  .sync-status.error { background:rgba(232,106,106,0.15);color:#f89090;border:1px solid rgba(232,106,106,0.3); }
+
+  @media(max-width:900px){.kanban{grid-template-columns:repeat(2,1fr)}.header-center{display:none}.products-container{grid-template-columns:repeat(auto-fill,minmax(220px,1fr))}}
+  @media(max-width:540px){.kanban{grid-template-columns:1fr}header{padding:0 14px}.products-container{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+
+<header>
+  <div class="logo">🍰 Doce <em>Encanto</em></div>
+  <div class="header-center">
+    <div class="live-pill"><div class="live-dot"></div> AO VIVO</div>
+  </div>
+  <div class="header-right">
+    <button class="hdr-btn" id="soundBtn" onclick="toggleSound()">🔔 Som</button>
+    <button class="hdr-btn danger" onclick="clearDone()">🗑️ Limpar entregues</button>
+  </div>
+</header>
+
+<div class="tabs">
+  <button class="tab active" onclick="switchView('pedidos')">🛒 Todos <span class="tab-count" id="tab-all">0</span></button>
+  <button class="tab" onclick="switchView('pedidos')" style="display:none">🏪 Retirada</button>
+  <button class="tab" onclick="switchView('pedidos')" style="display:none">🛵 Delivery</button>
+  <button class="tab" onclick="switchView('produtos')">📸 Produtos</button>
+</div>
+
+<div id="viewPedidos">
+<div class="kanban">
+  <div class="column kitchen">
+    <div class="col-header">
+      <div class="col-title"><div class="col-dot"></div> Cozinha</div>
+      <div class="col-badge" id="count-kitchen">0</div>
+    </div>
+    <div class="col-cards" id="col-kitchen"></div>
+  </div>
+  <div class="column waiting">
+    <div class="col-header">
+      <div class="col-title"><div class="col-dot"></div> Aguardando retirada</div>
+      <div class="col-badge" id="count-waiting">0</div>
+    </div>
+    <div class="col-cards" id="col-waiting"></div>
+  </div>
+  <div class="column delivery">
+    <div class="col-header">
+      <div class="col-title"><div class="col-dot"></div> Saiu para entrega</div>
+      <div class="col-badge" id="count-delivery">0</div>
+    </div>
+    <div class="col-cards" id="col-delivery"></div>
+  </div>
+  <div class="column done">
+    <div class="col-header">
+      <div class="col-title"><div class="col-dot"></div> Entregue</div>
+      <div class="col-badge" id="count-done">0</div>
+    </div>
+    <div class="col-cards" id="col-done"></div>
+  </div>
+</div>
+</div>
+
+<!-- PRODUCTS VIEW -->
+<div id="viewProdutos" style="display:none;flex:1;overflow:hidden;flex-direction:column">
+  <div style="padding:16px 20px;display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid rgba(255,255,255,0.06)">
+    <h2 style="font-size:16px;font-weight:700;color:var(--cream)">Gerenciar Produtos</h2>
+    <button class="hdr-btn" onclick="openProductModal(null)" style="background:var(--rose);color:#fff;border-color:var(--rose)">➕ Novo Produto</button>
+  </div>
+  <div class="products-container" id="productsGrid"></div>
+</div>
+
+<!-- ORDER DETAIL MODAL -->
+<div class="modal-bg" id="detailModal">
+  <div class="modal" id="detailContent"></div>
+</div>
+
+<!-- IFOOD MODAL -->
+<div class="modal-bg" id="ifoodModal">
+  <div class="ifood-modal" id="ifoodContent"></div>
+</div>
+
+<!-- PRODUCT EDIT MODAL -->
+<div class="modal-bg" id="productEditModal">
+  <div class="product-modal" id="productEditContent"></div>
+</div>
+
+<div class="alert-bar" id="alertBar"></div>
+<div class="sync-status" id="syncStatus"></div>
+
+<script src="https://www.gstatic.com/firebasejs/9.22.1/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/9.22.1/firebase-firestore-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/9.22.1/firebase-storage-compat.js"></script>
+
+<script>
+// ============================================================
+// FIREBASE CONFIG
+// ============================================================
+const firebaseConfig = {
+  apiKey: 'YOUR_API_KEY',
+  authDomain: 'YOUR_PROJECT_ID.firebaseapp.com',
+  projectId: 'YOUR_PROJECT_ID',
+  storageBucket: 'YOUR_PROJECT_ID.appspot.com',
+  messagingSenderId: 'YOUR_SENDER_ID',
+  appId: 'YOUR_APP_ID'
+};
+let firebaseApp = null, firebaseDb = null, firebaseStorage = null;
+try {
+  firebaseApp = firebase.initializeApp(firebaseConfig);
+  firebaseDb = firebase.firestore();
+  firebaseStorage = firebase.storage();
+} catch (e) {
+  console.warn('Firebase nao configurado', e);
+}
+
+function showSyncStatus(msg, type = 'syncing') {
+  const el = document.getElementById('syncStatus');
+  el.textContent = msg;
+  el.className = 'sync-status show ' + type;
+  if (type !== 'syncing') setTimeout(() => el.classList.remove('show'), 2500);
+}
+
+// ============================================================
+// STATE & DATA
+// ============================================================
+let statuses = JSON.parse(localStorage.getItem('doce_encanto_statuses') || '{}');
+let ifoodStatuses = JSON.parse(localStorage.getItem('doce_encanto_ifood') || '{}'); // orderId -> stage index
+let soundEnabled = true;
+let newIds = new Set();
+const timers = {};
+const STAGES = ['kitchen','waiting','delivery','done'];
+const NEXT_LABEL = { kitchen:'Pronto p/ retirada', waiting:'Saiu p/ entrega', delivery:'Entregar' };
+
+function getStage(id){ return statuses[id]||'kitchen'; }
+
+function render(){
+  const grouped={kitchen:[],waiting:[],delivery:[],done:[]};
+  orders.forEach(o=>grouped[getStage(o.id)].push(o));
+  let total=0;
+  STAGES.forEach(s=>{
+    const col=document.getElementById('col-'+s);
+    col.innerHTML='';
+    document.getElementById('count-'+s).textContent=grouped[s].length;
+    total+=grouped[s].length;
+    if(!grouped[s].length){
+      const icons={kitchen:'🍳',waiting:'⏳',delivery:'🛵',done:'✅'};
+      col.innerHTML=`<div class="col-empty"><div class="col-empty-icon">${icons[s]}</div>Nenhum pedido</div>`;
+      return;
+    }
+    grouped[s].forEach(o=>col.appendChild(buildCard(o,s)));
+  });
+  document.getElementById('tab-all').textContent=total;
+}
+
+function buildCard(o,stage){
+  const card=document.createElement('div');
+  card.className='order-card'+(newIds.has(o.id)?' is-new':'');
+  card.id='card-'+o.id;
+
+  const isDelivery = o.type==='delivery';
+  const typeBadge = isDelivery
+    ? `<span class="type-badge type-delivery">🛵 Delivery</span>`
+    : `<span class="type-badge type-retirada">🏪 Retirada</span>`;
+
+  const addressBlock = isDelivery && o.address
+    ? `<div class="card-address"><span class="card-address-icon">📍</span><span>${o.address}</span></div>`
+    : '';
+
+  const nextBtn = NEXT_LABEL[stage]
+    ? `<button class="action-btn btn-next" onclick="advance(${o.id})">${NEXT_LABEL[stage]} →</button>`
+    : '';
+
+  // iFood button only for delivery orders awaiting dispatch
+  const ifoodBtn = (isDelivery && (stage==='kitchen'||stage==='waiting'))
+    ? `<button class="action-btn btn-ifood" onclick="openIfood(${o.id})">🛵 iFood</button>`
+    : '';
+
+  card.innerHTML=`
+    <div class="card-top">
+      <div class="card-left">
+        <div class="card-num">#${String(o.id).slice(-4)}</div>
+        <div class="card-client">👤 ${o.client}</div>
+        <div class="card-time">⏰ ${o.date} às ${o.time}</div>
+      </div>
+      <div class="card-right">
+        ${typeBadge}
+        <span class="card-timer timer-ok" id="timer-${o.id}">0m</span>
+      </div>
+    </div>
+    ${addressBlock}
+    <div class="card-items">
+      ${o.items.map(i=>`<div class="card-item-row"><span class="ci-emoji">${i.emoji}</span><span class="ci-name">${i.name}</span><span class="ci-qty">${i.qty}x</span></div>`).join('')}
+    </div>
+    ${o.notes?`<div class="card-notes">📝 ${o.notes}</div>`:''}
+    <div class="card-footer">
+      <div class="card-price">R$ ${o.total.toFixed(2).replace('.',',')}</div>
+      <div class="card-actions">
+        <button class="action-btn btn-view" onclick="viewOrder(${o.id})">Ver</button>
+        ${ifoodBtn}
+        ${nextBtn}
+      </div>
+    </div>`;
+  startTimer(o);
+  return card;
+}
+
+function startTimer(o){
+  if(timers[o.id]) return;
+  const [h,m]=o.time.split(':').map(Number);
+  const origin=new Date(); origin.setHours(h,m,0,0);
+  const upd=()=>{
+    const el=document.getElementById('timer-'+o.id); if(!el){clearInterval(timers[o.id]);return;}
+    const d=Math.floor((Date.now()-origin)/60000);
+    el.textContent=d<60?`${d}m`:`${Math.floor(d/60)}h${d%60}m`;
+    el.className='card-timer '+(d<15?'timer-ok':d<30?'timer-warn':'timer-late');
+  };
+  upd(); timers[o.id]=setInterval(upd,15000);
+}
+
+function advance(id){
+  const idx=STAGES.indexOf(getStage(id));
+  if(idx<STAGES.length-1){ statuses[id]=STAGES[idx+1]; localStorage.setItem('doce_encanto_statuses',JSON.stringify(statuses)); newIds.delete(id); render(); }
+}
+
+function clearDone(){
+  orders=orders.filter(o=>getStage(o.id)!=='done');
+  localStorage.setItem('doce_encanto_orders',JSON.stringify(orders)); render();
+}
+
+// ORDER DETAIL
+function viewOrder(id){
+  const o=orders.find(x=>x.id===id); if(!o) return;
+  const stageNames={kitchen:'🍳 Cozinha',waiting:'⏳ Aguardando',delivery:'🛵 Em entrega',done:'✅ Entregue'};
+  const isDelivery=o.type==='delivery';
+  document.getElementById('detailContent').innerHTML=`
+    <div class="modal-header">
+      <h2>Pedido #${String(o.id).slice(-4)}</h2>
+      <button class="modal-close" onclick="closeModal('detailModal')">✕</button>
+    </div>
+    <div class="modal-row"><span class="modal-label">Cliente</span><span class="modal-val">${o.client}</span></div>
+    <div class="modal-row"><span class="modal-label">Tipo</span><span class="modal-val">${isDelivery?'🛵 Delivery':'🏪 Retirada no local'}</span></div>
+    ${isDelivery&&o.address?`<div class="modal-row"><span class="modal-label">📍 Endereço</span><span class="modal-val">${o.address}</span></div>`:''}
+    <div class="modal-row"><span class="modal-label">Data/hora</span><span class="modal-val">${o.date} às ${o.time}</span></div>
+    <div class="modal-row"><span class="modal-label">Status</span><span class="modal-val">${stageNames[getStage(id)]}</span></div>
+    <div class="modal-row"><span class="modal-label">Total</span><span class="modal-val" style="color:var(--gold)">R$ ${o.total.toFixed(2).replace('.',',')}</span></div>
+    ${o.notes?`<div class="modal-row"><span class="modal-label">Obs.</span><span class="modal-val">${o.notes}</span></div>`:''}
+    <div class="modal-section">Itens do pedido</div>
+    ${o.items.map(i=>`<div class="modal-item-row"><span>${i.emoji}</span><span class="mi-name">${i.name}</span><span class="mi-qty">${i.qty}x</span><span class="mi-price">R$ ${(i.price*i.qty).toFixed(2).replace('.',',')}</span></div>`).join('')}`;
+  document.getElementById('detailModal').classList.add('open');
+}
+
+function closeModal(id){ document.getElementById(id).classList.remove('open'); }
+document.getElementById('detailModal').addEventListener('click',e=>{if(e.target===e.currentTarget)closeModal('detailModal');});
+document.getElementById('ifoodModal').addEventListener('click',e=>{if(e.target===e.currentTarget)closeModal('ifoodModal');});
+
+// ============================================================
+// IFOOD INTEGRADOR
+// ============================================================
+const IFOOD_STEPS = ['Solicitando entregador...','Entregador aceito','A caminho da loja','Pedido retirado','Entregue ao cliente'];
+
+function openIfood(id){
+  const o=orders.find(x=>x.id===id); if(!o) return;
+  const stage=ifoodStatuses[id];
+  const content=document.getElementById('ifoodContent');
+
+  if(stage===undefined){
+    // Tela de confirmação
+    content.innerHTML=`
+      <div class="ifood-header">
+        <div class="ifood-logo">🛵</div>
+        <h2>Chamar entregador iFood</h2>
+        <p>Solicite um entregador iFood para este pedido. Você não precisará se preocupar com logística.</p>
+      </div>
+      <div class="ifood-order-summary">
+        <div class="ifood-order-title">Pedido #${String(o.id).slice(-4)} — ${o.client}</div>
+        ${o.items.map(i=>`<div class="ifood-item"><span class="ifood-item-emoji">${i.emoji}</span><span class="ifood-item-name">${i.name}</span><span class="ifood-item-qty">${i.qty}x</span></div>`).join('')}
+      </div>
+      ${o.address?`<div class="ifood-address"><span>📍</span><span><strong>Entregar em:</strong><br>${o.address}</span></div>`:'<div class="ifood-address"><span>⚠️</span><span>Endereço não informado — confirme com o cliente antes de solicitar.</span></div>'}
+      <div class="ifood-actions">
+        <button class="ifood-btn-main" onclick="confirmIfood(${id})">🛵 Solicitar entregador agora</button>
+        <button class="ifood-btn-cancel" onclick="closeModal('ifoodModal')">Cancelar</button>
+      </div>`;
+  } else {
+    renderIfoodTracking(id, o, content);
+  }
+  document.getElementById('ifoodModal').classList.add('open');
+}
+
+function confirmIfood(id){
+  ifoodStatuses[id]=0;
+  localStorage.setItem('doce_encanto_ifood',JSON.stringify(ifoodStatuses));
+  const o=orders.find(x=>x.id===id);
+  const content=document.getElementById('ifoodContent');
+  renderIfoodTracking(id, o, content);
+  // Simula progresso automático
+  simulateIfoodProgress(id);
+}
+
+function renderIfoodTracking(id, o, content){
+  const stage=ifoodStatuses[id]||0;
+  content.innerHTML=`
+    <div class="modal-header">
+      <h2>🛵 iFood — Pedido #${String(o.id).slice(-4)}</h2>
+      <button class="modal-close" onclick="closeModal('ifoodModal')">✕</button>
+    </div>
+    <div class="ifood-status">
+      <div class="ifood-status-icon">${stage>=4?'✅':'🛵'}</div>
+      <h3>${IFOOD_STEPS[stage]}</h3>
+      <p>Acompanhe o status em tempo real</p>
+    </div>
+    <div class="ifood-tracking">
+      ${IFOOD_STEPS.map((s,i)=>`
+        <div class="ifood-tracking-row">
+          <div class="ifood-tracking-dot ${i<=stage?'active':''}"></div>
+          <span class="ifood-tracking-label ${i<=stage?'active':''}">${s}</span>
+          ${i<stage?'<span style="font-size:11px;color:var(--green)">✓</span>':i===stage?'<span style="font-size:10px;color:var(--rose);font-weight:700;animation:blink 1s infinite">●</span>':''}
+        </div>`).join('')}
+    </div>
+    ${stage<4?`<button class="ifood-cancel-order" onclick="cancelIfood(${id})">✕ Cancelar entregador</button>`:''}`;
+}
+
+function simulateIfoodProgress(id){
+  const o = orders.find(x => x.id === id);
+  if (!o) return;
+  const delays = [3000, 5000, 8000, 12000];
+  delays.forEach((delay, i) => {
+    setTimeout(() => {
+      if (ifoodStatuses[id] === undefined) return;
+      ifoodStatuses[id] = i + 1;
+      localStorage.setItem('doce_encanto_ifood', JSON.stringify(ifoodStatuses));
+      if (firebaseDb) {
+        firebaseDb.collection('orders').doc(String(o.id)).update({
+          ifoodStatus: IFOOD_STEPS[i + 1],
+          ifoodStageIndex: i + 1,
+          updatedAt: new Date()
+        }).catch(e => console.warn('Erro atualizar iFood:', e));
+      }
+      const modal = document.getElementById('ifoodModal');
+      if (modal.classList.contains('open')) {
+        const order = orders.find(x => x.id === id);
+        if (order) renderIfoodTracking(id, order, document.getElementById('ifoodContent'));
+      }
+      if (i + 1 === 3 && getStage(id) === 'waiting') { advance(id); }
+      showAlert(`🛵 iFood: ${IFOOD_STEPS[i + 1]}`);
+    }, delays.slice(0, i + 1).reduce((a, b) => a + b, 0));
+  });
+}
+
+function cancelIfood(id){
+  delete ifoodStatuses[id];
+  localStorage.setItem('doce_encanto_ifood',JSON.stringify(ifoodStatuses));
+  closeModal('ifoodModal');
+  showAlert('❌ Entregador iFood cancelado');
+  render();
+}
+
+// SOUND & ALERT
+function toggleSound(){ soundEnabled=!soundEnabled; document.getElementById('soundBtn').textContent=soundEnabled?'🔔 Som':'🔕 Mudo'; }
+function playSound(){
+  if(!soundEnabled) return;
+  try{
+    const ctx=new(window.AudioContext||window.webkitAudioContext)();
+    [[880,0,0.15],[1046,0.2,0.15],[1318,0.4,0.25]].forEach(([f,s,d])=>{
+      const o=ctx.createOscillator(),g=ctx.createGain();
+      o.connect(g);g.connect(ctx.destination);
+      o.frequency.value=f;o.type='sine';
+      g.gain.setValueAtTime(0,ctx.currentTime+s);
+      g.gain.linearRampToValueAtTime(0.25,ctx.currentTime+s+0.02);
+      g.gain.linearRampToValueAtTime(0,ctx.currentTime+s+d);
+      o.start(ctx.currentTime+s);o.stop(ctx.currentTime+s+d+0.05);
+    });
+  }catch(e){}
+}
+let alertTimer;
+function showAlert(msg){
+  const el=document.getElementById('alertBar');
+  el.textContent=msg; el.classList.add('show');
+  clearTimeout(alertTimer); alertTimer=setTimeout(()=>el.classList.remove('show'),4500);
+}
+
+function handleNewOrder(order){
+  orders=JSON.parse(localStorage.getItem('doce_encanto_orders')||'[]');
+  newIds.add(order.id); render();
+  const type=order.type==='delivery'?'🛵 Delivery':'🏪 Retirada';
+  showAlert(`🔔 Novo pedido (${type}) de ${order.client} — R$ ${order.total.toFixed(2).replace('.',',')}`);
+  playSound();
+}
+
+try{ const bc=new BroadcastChannel('doce_encanto_orders'); bc.onmessage=e=>handleNewOrder(e.data); }catch(e){}
+window.addEventListener('newOrder',e=>handleNewOrder(e.detail));
+let lastCount=orders.length;
+setInterval(()=>{
+  const stored=JSON.parse(localStorage.getItem('doce_encanto_orders')||'[]');
+  if(stored.length>lastCount){
+    const news=stored.slice(0,stored.length-lastCount);
+    news.forEach(o=>newIds.add(o.id));
+    orders=stored;lastCount=stored.length;render();
+    showAlert(`🔔 ${news.length} novo(s) pedido(s)!`);playSound();
+  } else if(stored.length!==orders.length){ orders=stored;lastCount=stored.length;render(); }
+},3000);
+
+lastCount=orders.length;
+render();
+
+// ============================================================
+// PRODUCT MANAGEMENT & FIREBASE SYNC
+// ============================================================
+let currentEditingProduct = null, currentEditingCategory = null;
+
+function switchView(view) {
+  document.getElementById('viewPedidos').style.display = view === 'pedidos' ? '' : 'none';
+  document.getElementById('viewProdutos').style.display = view === 'produtos' ? 'flex' : 'none';
+  if (view === 'produtos') renderProducts();
+}
+
+function renderProducts() {
+  const grid = document.getElementById('productsGrid');
+  grid.innerHTML = '';
+  const categoryLabels = {bolos:'🎂 Bolos', brigadeiros:'🍫 Brigadeiros', tortas:'🥧 Tortas', doces:'🍬 Docinhos'};
+  Object.entries(menuData).forEach(([cat, items]) => {
+    items.forEach(item => grid.appendChild(buildProductCard(item, cat)));
+  });
+}
+
+function buildProductCard(item, cat) {
+  const card = document.createElement('div');
+  card.className = 'product-card';
+  const imageHtml = item.image ? `<img src="${item.image}" alt="${item.name}" />` : `<div class="placeholder">${item.emoji}</div>`;
+  card.innerHTML = `
+    <div class="product-img">
+      ${imageHtml}
+      <div class="product-upload-zone" onclick="triggerImageUpload(${item.id}, '${cat}')">
+        <div class="upload-text">📸 Mudar imagem</div>
+      </div>
+    </div>
+    <div class="product-body">
+      <div class="product-name">${item.name}</div>
+      <div class="product-price">R$ ${item.price.toFixed(2).replace('.', ',')}</div>
+      <div class="product-status">📁 ${cat}</div>
+      <div class="product-actions">
+        <button class="prod-btn prod-btn-edit" onclick="openProductModal(${item.id})">✏️ Edit</button>
+        <button class="prod-btn prod-btn-del" onclick="deleteProduct(${item.id})">🗑️ Del</button>
+      </div>
+    </div>
+    <input type="file" id="file-${item.id}" class="hidden-file-input" accept="image/*" onchange="handleImageUpload(event, ${item.id}, '${cat}')" />
+  `;
+  return card;
+}
+
+function triggerImageUpload(itemId, cat) {
+  document.getElementById(`file-${itemId}`).click();
+}
+
+function handleImageUpload(event, itemId, cat) {
+  const file = event.target.files[0];
+  if (!file) return;
+  showSyncStatus('📤 Enviando imagem...', 'syncing');
+  if (firebaseStorage) {
+    uploadToFirebaseStorage(file, itemId).then(url => {
+      const item = menuData[cat].find(i => i.id === itemId);
+      if (item) {
+        item.image = url;
+        syncMenuData();
+        showSyncStatus('✅ Imagem salva', 'success');
+        renderProducts();
+      }
+    }).catch(err => {
+      const reader = new FileReader();
+      reader.onload = (e) => {
+        const item = menuData[cat].find(i => i.id === itemId);
+        if (item) {
+          item.image = e.target.result;
+          syncMenuData();
+          showSyncStatus('✅ Imagem local', 'success');
+          renderProducts();
+        }
+      };
+      reader.readAsDataURL(file);
+    });
+  } else {
+    const reader = new FileReader();
+    reader.onload = (e) => {
+      const item = menuData[cat].find(i => i.id === itemId);
+      if (item) {
+        item.image = e.target.result;
+        syncMenuData();
+        showSyncStatus('✅ Imagem carregada', 'success');
+        renderProducts();
+      }
+    };
+    reader.readAsDataURL(file);
+  }
+}
+
+function uploadToFirebaseStorage(file, itemId) {
+  return new Promise((resolve, reject) => {
+    try {
+      const ref = firebaseStorage.ref(`product-images/${itemId}-${Date.now()}.jpg`);
+      ref.put(file).then(() => {
+        ref.getDownloadURL().then(resolve).catch(reject);
+      }).catch(reject);
+    } catch (e) {
+      reject(e);
+    }
+  });
+}
+
+function openProductModal(itemId) {
+  const modal = document.getElementById('productEditModal');
+  const content = document.getElementById('productEditContent');
+  if (itemId === null) {
+    currentEditingProduct = null;
+    currentEditingCategory = 'bolos';
+    content.innerHTML = buildProductForm(null);
+  } else {
+    let item = null, cat = null;
+    Object.entries(menuData).forEach(([c, items]) => {
+      const found = items.find(i => i.id === itemId);
+      if (found) { item = found; cat = c; }
+    });
+    if (!item) return;
+    currentEditingProduct = item;
+    currentEditingCategory = cat;
+    content.innerHTML = buildProductForm(item);
+  }
+  modal.classList.add('open');
+}
+
+function buildProductForm(item) {
+  const isNew = !item;
+  return `
+    <div class="modal-header">
+      <h2>${isNew ? '➕ Novo' : '✏️ Editar'}</h2>
+      <button class="modal-close" onclick="closeModal('productEditModal')">✕</button>
+    </div>
+    ${item?.image ? `<div class="upload-preview"><img src="${item.image}" /><button class="upload-btn" onclick="document.getElementById('product-image-input').click()">📸 Mudar</button><input type="file" id="product-image-input" class="hidden-file-input" accept="image/*" onchange="updateFormPreview(event)" /></div>` : ''}
+    <div class="form-row"><div class="form-field"><label>Emoji</label><input type="text" id="form-emoji" maxlength="4" value="${item?.emoji || '🍰'}" /></div><div class="form-field"><label>Preço (R$)</label><input type="number" id="form-price" step="0.50" value="${item?.price || '0.00'}" /></div></div>
+    <div class="form-row full"><div class="form-field"><label>Nome</label><input type="text" id="form-name" value="${item?.name || ''}" /></div></div>
+    <div class="form-row full"><div class="form-field"><label>Descrição</label><textarea id="form-desc">${item?.desc || ''}</textarea></div></div>
+    <div class="form-row"><div class="form-field"><label>Categoria</label><select id="form-cat" value="${currentEditingCategory}"><option value="bolos">🎂 Bolos</option><option value="brigadeiros">🍫 Brigadeiros</option><option value="tortas">🥧 Tortas</option><option value="doces">🍬 Docinhos</option></select></div><div class="form-field"><label>Destaque</label><select id="form-badge" value="${item?.badge || ''}"><option value="">Nenhum</option><option value="Novo">🆕 Novo</option><option value="Top">⭐ Top</option><option value="Promoção">🏷️ Promoção</option><option value="Especial">✨ Especial</option></select></div></div>
+    <div class="product-modal-actions"><button class="modal-btn modal-btn-cancel" onclick="closeModal('productEditModal')">Cancelar</button><button class="modal-btn modal-btn-save" onclick="saveProduct()">💾 Salvar</button></div>
+  `;
+}
+
+function updateFormPreview(event) {
+  const file = event.target.files[0];
+  if (file) {
+    const reader = new FileReader();
+    reader.onload = (e) => {
+      currentEditingProduct.image = e.target.result;
+      const modal = document.getElementById('productEditModal');
+      if (modal.classList.contains('open')) {
+        document.getElementById('productEditContent').innerHTML = buildProductForm(currentEditingProduct);
+      }
+    };
+    reader.readAsDataURL(file);
+  }
+}
+
+function saveProduct() {
+  const name = document.getElementById('form-name').value.trim();
+  const price = parseFloat(document.getElementById('form-price').value);
+  if (!name || isNaN(price)) {
+    showSyncStatus('⚠️ Nome e preço obrigatórios', 'error');
+    return;
+  }
+  const emoji = document.getElementById('form-emoji').value.trim() || '🍰';
+  const desc = document.getElementById('form-desc').value.trim();
+  const cat = document.getElementById('form-cat').value;
+  const badge = document.getElementById('form-badge').value;
+  const image = currentEditingProduct?.image || '';
+  if (currentEditingProduct === null) {
+    if (!menuData[cat]) menuData[cat] = [];
+    const nextId =Math.max(...Object.values(menuData).flat().map(i => i.id || 0), 99) + 1;
+    menuData[cat].push({id: nextId, emoji, name, desc, price, badge, image});
+  } else {
+    if (currentEditingCategory !== cat) {
+      menuData[currentEditingCategory] = menuData[currentEditingCategory].filter(i => i.id !== currentEditingProduct.id);
+      if (!menuData[cat]) menuData[cat] = [];
+    }
+    const item = menuData[currentEditingCategory === cat ? cat : cat].find(i => i.id === currentEditingProduct.id);
+    if (item) Object.assign(item, {emoji, name, desc, price, badge, image});
+  }
+  syncMenuData();
+  closeModal('productEditModal');
+  renderProducts();
+  showSyncStatus('✅ Produto salvo', 'success');
+}
+
+function deleteProduct(itemId) {
+  if (!confirm('Deletar produto?')) return;
+  Object.keys(menuData).forEach(cat => {
+    menuData[cat] = menuData[cat].filter(i => i.id !== itemId);
+  });
+  syncMenuData();
+  renderProducts();
+  showSyncStatus('✅ Removido', 'success');
+}
+
+function syncMenuData() {
+  localStorage.setItem('doce_encanto_menu', JSON.stringify(menuData));
+  if (firebaseDb) {
+    firebaseDb.collection('menu').doc('menu').set(menuData).catch(e => console.warn('Erro sync menu:', e));
+  }
+  try {
+    const bc = new BroadcastChannel('doce_encanto_menu');
+    bc.postMessage({type: 'update', data: menuData});
+    bc.close();
+  } catch (e) {}
+}
+
+if (firebaseDb) {
+  firebaseDb.collection('menu').doc('menu').onSnapshot(snapshot => {
+    if (snapshot.exists) {
+      const remoteData = snapshot.data();
+      if (JSON.stringify(remoteData) !== JSON.stringify(menuData)) {
+        menuData = remoteData;
+        localStorage.setItem('doce_encanto_menu', JSON.stringify(menuData));
+        if (document.getElementById('viewProdutos').style.display !== 'none') renderProducts();
+      }
+    }
+  }, error => console.warn('Erro ouvir menu:', error));
+}
+
+window.addEventListener('newOrder', e => {
+  const order = e.detail;
+  if (firebaseDb) {
+    firebaseDb.collection('orders').add({...order, createdAt: new Date(), ifoodStatus: 'pending'}).catch(err => console.warn('Erro salvar pedido Firebase:', err));
+  }
+});
+
+document.getElementById('productEditModal').addEventListener('click', e => {
+  if (e.target === e.currentTarget) closeModal('productEditModal');
+});
+
+</script>
+</body>
+</html>
